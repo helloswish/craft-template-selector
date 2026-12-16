@@ -27,38 +27,24 @@ To install the plugin, select and install the plugin from the Craft Plugin Store
 
 3. In the Control Panel, go to Settings → Plugins and click the “Install” button for Template Selector.
 
-## Migrating from `swishdigital/template-selector`
+If you’re upgrading from `swishdigital/template-selector`, require the new package and remove the old one. Composer `replace` and class aliases keep existing project config field types working.
 
 ```bash
 composer require helloswish/craft-template-selector
 composer remove swishdigital/template-selector
 ```
 
-The package replaces `swishdigital/template-selector`, and class aliases keep existing project config field types working. New installs use the `helloswish\templateselector\*` namespaces.
-
-## Migrating from Template Select plugin by Superbig
-
-1. Remove the Template Select plugin without changing any attributes of your fields.
-
-2. Uninstall the Template Select plugin.
-
-3. Install Template Selector. All of your fields will continue to work and data from the previous fieldtype will remain intact.
-
 ## Configuring Template Selector
 
-Create a new field and choose field type Template Selector.
+Create a Template Selector field. Optionally limit the dropdown to a templates subfolder (relative path or ENV variable), and optionally show friendlier labels with extensions removed and names spaced for readability.
 
-In the field settings, you can limit the list of available templates to a subfolder of the Craft templates folder. The path is relative, i.e. _subfolder/anotherfolder_. This may also be set to an ENV variable.
+![Field settings](resources/img/field-settings-1.png)
 
-![Screenshot](resources/img/field-settings-1.png)
+![Friendly labels](resources/img/field-settings-2.png)
 
-![Screenshot](resources/img/field-1.png)
+![Field input](resources/img/field-1.png)
 
-In the field settings, you can choose to make the template names more user friendly. In the field, file extensions will be removed, and the file names properly capitalized and spaced for readability.
-
-![Screenshot](resources/img/field-settings-2.png)
-
-![Screenshot](resources/img/field-2.png)
+![Friendly field input](resources/img/field-2.png)
 
 ## Using Template Selector
 
