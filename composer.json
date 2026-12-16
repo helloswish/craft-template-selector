@@ -1,44 +1,60 @@
 {
-    "name": "swishdigital/template-selector",
-    "description": "A fieldtype that allows you to select a template from a dropdown.",
-    "type": "craft-plugin",
-    "version": "5.0.1",
-    "keywords": [
-        "craft",
-        "cms",
-        "craftcms",
-        "craft-plugin",
-        "template selector"
-    ],
-    "support": {
-        "docs": "https://github.com/helloswish/template-selector/blob/master/README.md",
-        "issues": "https://github.com/helloswish/template-selector/issues"
-    },
-    "license": "MIT",
-    "authors": [
-        {
-            "name": "Swish Digital",
-            "homepage": "https://swishdigital.co"
-        }
-    ],
-    "require": {
-        "craftcms/cms": "^3.0.0|^4.0.0-alpha.1|^5.0.x-dev|^5.0.0"
-    },
-    "autoload": {
-        "psr-4": {
-          "swishdigital\\templateselector\\": "src/"
-        }
-    },
-    "extra": {
-        "name": "Template Selector",
-        "handle": "template-selector",
-        "developer": "Swish Digital",
-        "developerUrl": "https://swishdigital.co",
-        "documentationUrl": "https://github.com/helloswish/template-selector/blob/master/README.md",
-        "changelogUrl": "https://raw.githubusercontent.com/helloswish/template-selector/master/CHANGELOG.md",
-        "components": {
-            "templateSelectorService": "swishdigital\\templateselector\\services\\TemplateSelectorService"
-        },
-        "class": "swishdigital\\templateselector\\TemplateSelector"
+  "name": "helloswish/craft-template-selector",
+  "description": "A fieldtype that allows you to select a template from a dropdown. Compatible with Craft CMS 4, 5, and 6.",
+  "type": "craft-plugin",
+  "version": "6.0.0",
+  "keywords": [
+    "craft",
+    "cms",
+    "craftcms",
+    "craft-plugin",
+    "template selector"
+  ],
+  "support": {
+    "email": "support@helloswish.com",
+    "docs": "https://github.com/helloswish/craft-template-selector/blob/master/README.md",
+    "issues": "https://github.com/helloswish/craft-template-selector/issues",
+    "source": "https://github.com/helloswish/craft-template-selector"
+  },
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Swish Digital",
+      "homepage": "https://helloswish.com"
     }
+  ],
+  "require": {
+    "php": "^8.0.2",
+    "craftcms/cms": "^4.0.0 || ^5.0.0 || ^6.0.0"
+  },
+  "suggest": {
+    "craftcms/yii2-adapter": "Required when running on Craft CMS 6"
+  },
+  "replace": {
+    "swishdigital/template-selector": "self.version"
+  },
+  "autoload": {
+    "psr-4": {
+      "helloswish\\templateselector\\": "src/"
+    },
+    "files": [
+      "src/aliases.php"
+    ]
+  },
+  "extra": {
+    "name": "Template Selector",
+    "handle": "template-selector",
+    "developer": "Swish Digital",
+    "developerUrl": "https://helloswish.com",
+    "documentationUrl": "https://github.com/helloswish/craft-template-selector/blob/master/README.md",
+    "changelogUrl": "https://raw.githubusercontent.com/helloswish/craft-template-selector/master/CHANGELOG.md",
+    "class": "helloswish\\templateselector\\TemplateSelector"
+  },
+  "config": {
+    "sort-packages": true,
+    "allow-plugins": {
+      "yiisoft/yii2-composer": true,
+      "craftcms/plugin-installer": true
+    }
+  }
 }

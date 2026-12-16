@@ -1,50 +1,38 @@
 <?php
-/**
- * Template Selector plugin for Craft CMS 3.x
- *
- * A fieldtype that allows you to select a template from a dropdown.
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2022 Swish Digital
- */
 
-namespace swishdigital\templateselector\variables;
+namespace helloswish\templateselector\variables;
 
-use swishdigital\templateselector\TemplateSelector;
-
-use Craft;
+use helloswish\templateselector\TemplateSelector;
 
 /**
- * Template Selector Variable
+ * Template Selector Twig variable
  *
- * Craft allows plugins to provide their own template variables, accessible from
- * the {{ craft }} global variable (e.g. {{ craft.templateSelector }}).
+ * Accessible as `craft.templateSelector` in Twig templates.
  *
- * https://craftcms.com/docs/plugins/variables
- *
- * @author    Swish Digital
- * @package   TemplateSelector
- * @since     1.0.0
+ * @author Swish Digital
+ * @since 1.0.0
  */
 class TemplateSelectorVariable
 {
-
     // Public Methods
     // =========================================================================
 
     /**
-     * Whatever you want to output to a Twig template can go into a Variable method.
-     * You can have as many variable functions as you want.  From any Twig template,
-     * call it like this:
+     * Returns the configured subfolder path for a Template Selector field.
      *
-     *     {{ craft.templateSelector.subfolder('fieldHandle') }}
+     * ```twig
+     * {{ craft.templateSelector.subfolder('fieldHandle') }}
+     * ```
      *
-     * @param null $fieldHandle
-     * @return string
+     * @param string|null $fieldHandle the field handle
+     * @return string the parsed subfolder path, or an empty string when unavailable
      */
-    public function subfolder($fieldHandle = null)
+    public function subfolder(?string $fieldHandle = null): string
     {
-        if(!$fieldHandle) return '';
-        return TemplateSelector::$plugin->templateSelectorService->getSubfolder($fieldHandle);
+        if (!$fieldHandle) {
+            return '';
+        }
+
+        return TemplateSelector::getInstance()->templateSelector->getSubfolder($fieldHandle) ?? '';
     }
 }

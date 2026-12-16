@@ -1,12 +1,17 @@
-# Template Selector plugin for Craft CMS 3.x/4.x/5.x
+# Template Selector plugin for Craft CMS
 
 A fieldtype that allows you to select a template from a dropdown.
 
 ## Requirements
 
-This plugin requires Craft CMS 3.0.0-beta.23 or later, Craft CMS ^4.0.0-alpha.1, or Craft CMS ^5.0.x-dev or later.
+- Craft CMS 4.0.0, 5.0.0, or 6.0.0 or later
+- PHP 8.0.2 or later
 
-Please note this plugin requires PHP 8.x.
+Craft 6 installs need [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html). The Craft Plugin Store installs it automatically when needed; Composer installs can add it with:
+
+```bash
+composer require craftcms/yii2-adapter
+```
 
 ## Installation
 
@@ -18,17 +23,26 @@ To install the plugin, select and install the plugin from the Craft Plugin Store
 
 2. Then tell Composer to load the plugin:
 
-        composer require swishdigital/template-selector
+        composer require helloswish/craft-template-selector
 
 3. In the Control Panel, go to Settings → Plugins and click the “Install” button for Template Selector.
 
-## Migrating from Template Select plugin by Siperbig
+## Migrating from `swishdigital/template-selector`
+
+```bash
+composer require helloswish/craft-template-selector
+composer remove swishdigital/template-selector
+```
+
+The package replaces `swishdigital/template-selector`, and class aliases keep existing project config field types working. New installs use the `helloswish\templateselector\*` namespaces.
+
+## Migrating from Template Select plugin by Superbig
 
 1. Remove the Template Select plugin without changing any attributes of your fields.
 
 2. Uninstall the Template Select plugin.
 
-3. Install Template Selector. All of your fields will continue to work and data from the provious fieldtype will remain intact.
+3. Install Template Selector. All of your fields will continue to work and data from the previous fieldtype will remain intact.
 
 ## Configuring Template Selector
 
@@ -57,7 +71,13 @@ Output the chosen template name:
 Include/Embed the chosen template:
 
 ```twig
-{% include entry.fieldHandle %} or {% include 'myFolder/anotherFolder/' ~ entry.fieldHandle %}
+{% include entry.fieldHandle %}
+```
+
+Or with a fixed folder prefix:
+
+```twig
+{% include 'myFolder/anotherFolder/' ~ entry.fieldHandle %}
 ```
 
 Output the subfolder name:
@@ -74,6 +94,6 @@ Include/Embed more dynamically:
 
 ## More Info
 
-Brought to you by [Swish Digital](https://swishdigital.co)
+Brought to you by [Swish Digital](https://helloswish.com)
 
 This is an updated and enhanced version of the [Template Select](https://github.com/sjelfull/craft3-templateselect) plugin by [Superbig](https://superbig.co)

@@ -1,61 +1,132 @@
 <?php
-/**
- * Template Selector plugin for Craft CMS 3.x
- *
- * A fieldtype that allows you to select a template from a dropdown.
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2022 Swish Digital
- */
 
-namespace swishdigital\templateselector\services;
-
-use swishdigital\templateselector\TemplateSelector;
+namespace helloswish\templateselector\services;
 
 use Craft;
 use craft\base\Component;
 use craft\helpers\App;
+use craft\helpers\FileHelper;
+use helloswish\templateselector\fields\TemplateSelectorField;
+use InvalidArgumentException;
 
 /**
- * TemplateSelectorService Service
+ * Template Selector service
  *
- * All of your plugin’s business logic should go in services, including saving data,
- * retrieving data, etc. They provide APIs that your controllers, template variables,
- * and other plugins can interact with.
+ * Provides template discovery and field setting helpers used by the field type
+ * and Twig variable.
  *
- * https://craftcms.com/docs/plugins/services
- *
- * @author    Swish Digital
- * @package   TemplateSelector
- * @since     1.0.0
+ * @author Swish Digital
+ * @since 1.0.0
  */
 class TemplateSelectorService extends Component
 {
-
     // Public Methods
     // =========================================================================
 
     /**
-     * This function can literally be anything you want, and you can have as many service
-     * functions as you want
+     * Returns the resolved subfolder path configured on a Template Selector field.
      *
-     * From any other plugin file, call it like this:
-     *
-     *     TemplateSelector::$plugin->templateSelectorService->getSubfolder($fieldHandle)
-     *
-     * @param null $fieldHandle
-     * @return mixed
+     * @param string|null $fieldHandle the field handle
+     * @return string|null the parsed subfolder path, or null when unavailable
      */
-    public function getSubfolder($fieldHandle = null)
+    public function getSubfolder(?string $fieldHandle = null): ?string
     {
-        if(!$fieldHandle) return null;
+        if (!$fieldHandle) {
+            return null;
+        }
 
-        $field = Craft::$app->getFields()->getFieldByHandle($fieldHandle) ?? null;
-        if(!$field) return null;
+        $field = Craft::$app->getFields()->getFieldByHandle($fieldHandle);
 
-        $fieldSettings = $field->getSettings();
+        if (!$field instanceof TemplateSelectorField) {
+            return null;
+        }
 
-        return App::parseEnv($fieldSettings['limitToSubfolder']);
+        $subfolder = App::parseEnv($field->limitToSubfolder);
 
+        return $subfolder !== '' ? $subfolder : null;
+    }
+
+    /**
+     * Returns a sorted map of template paths to option labels for a field.
+     *
+     * Keys are relative template paths (including extension). Values are the
+     * labels shown in the field dropdown.
+     *
+     * @param TemplateSelectorField $field the field instance
+     * @return array<string, string>
+     * @throws InvalidArgumentException if the configured templates folder does not exist
+     */
+    public function getTemplateOptions(TemplateSelectorField $field): array
+    {
+        $templatesPath = $this->_templatesPath($field);
+
+        if (!file_exists($templatesPath)) {
+            throw new InvalidArgumentException(
+                Craft::t(
+                    'template-selector',
+                    'Template Selector folder doesn’t exist: {path}',
+                    ['path' => $templatesPath]
+                )
+            );
+        }
+
+        $templates = FileHelper::findFiles($templatesPath, [
+            'only' => [
+                '*.twig',
+                '*.html',
+            ],
+            'caseSensitive' => false,
+        ]);
+
+        $options = [];
+
+        foreach ($templates as $path) {
+            $path = FileHelper::normalizePath($path);
+            $relativePath = ltrim(str_replace($templatesPath, '', $path), DIRECTORY_SEPARATOR);
+            $options[$relativePath] = $field->friendlyOptionValues
+                ? $this->_friendlyLabel($relativePath)
+                : $relativePath;
+        }
+
+        asort($options, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return $options;
+    }
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * Returns the absolute templates directory for a field, including any subfolder limit.
+     *
+     * @param TemplateSelectorField $field the field instance
+     * @return string
+     */
+    private function _templatesPath(TemplateSelectorField $field): string
+    {
+        $templatesPath = Craft::$app->getPath()->getSiteTemplatesPath();
+        $subfolder = App::parseEnv($field->limitToSubfolder);
+
+        if ($subfolder !== '') {
+            $templatesPath .= DIRECTORY_SEPARATOR .
+                trim(str_replace(['/', '\\'], DIRECTORY_SEPARATOR, $subfolder), DIRECTORY_SEPARATOR);
+        }
+
+        return FileHelper::normalizePath($templatesPath);
+    }
+
+    /**
+     * Converts a relative template path into a friendlier dropdown label.
+     *
+     * @param string $relativePath the relative template path
+     * @return string
+     */
+    private function _friendlyLabel(string $relativePath): string
+    {
+        $label = preg_replace('/\.(twig|html)$/i', '', $relativePath) ?? $relativePath;
+        $label = str_replace('_', '', $label);
+        $label = preg_replace('/(?<!\ )[A-Z]/', ' $0', $label) ?? $label;
+
+        return ucfirst(trim($label));
     }
 }

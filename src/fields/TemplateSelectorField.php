@@ -1,232 +1,122 @@
 <?php
-/**
- * Template Selector plugin for Craft CMS 3.x
- *
- * A fieldtype that allows you to select a template from a dropdown.
- *
- * @link      https://swishdigital.co
- * @copyright Copyright (c) 2022 Swish Digital
- */
 
-namespace swishdigital\templateselector\fields;
-
-use swishdigital\templateselector\TemplateSelector;
-use swishdigital\templateselector\assetbundles\templateselectorfieldfield\TemplateSelectorFieldFieldAsset;
+namespace helloswish\templateselector\fields;
 
 use Craft;
 use craft\base\ElementInterface;
 use craft\base\Field;
-use craft\helpers\App;
-use craft\helpers\FileHelper;
-use craft\helpers\Json;
+use craft\base\PreviewableFieldInterface;
+use craft\base\SortableFieldInterface;
+use helloswish\templateselector\TemplateSelector;
 use yii\db\Schema;
 
 /**
- * TemplateSelectorField Field
+ * Template Selector field type
  *
- * Whenever someone creates a new field in Craft, they must specify what
- * type of field it is. The system comes with a handful of field types baked in,
- * and we’ve made it extremely easy for plugins to add new ones.
+ * Lets authors pick a site template from a dropdown. Optionally limits the list
+ * to a templates subfolder and can display friendlier option labels.
  *
- * https://craftcms.com/docs/plugins/field-types
- *
- * @author    Swish Digital
- * @package   TemplateSelector
- * @since     1.0.0
+ * @author Swish Digital
+ * @since 1.0.0
  */
-class TemplateSelectorField extends Field
+class TemplateSelectorField extends Field implements PreviewableFieldInterface, SortableFieldInterface
 {
     // Public Properties
     // =========================================================================
 
     /**
-     * Some attribute
-     *
-     * @var string
+     * @var string Optional path of the subfolder, relative to the Craft templates folder.
+     * Environment variables and aliases are supported.
      */
-    public $limitToSubfolder = '';
-    public $friendlyOptionValues = '';
+    public string $limitToSubfolder = '';
 
-    // Static Methods
+    /**
+     * @var bool Whether option labels should be shown in a friendlier format.
+     */
+    public bool $friendlyOptionValues = false;
+
+    // Public Methods
     // =========================================================================
 
     /**
-     * Returns the display name of this class.
-     *
-     * @return string The display name of this class.
+     * @inheritdoc
      */
     public static function displayName(): string
     {
         return Craft::t('template-selector', 'Template Selector');
     }
 
-    // Public Methods
-    // =========================================================================
-
     /**
-     * Returns the validation rules for attributes.
+     * Returns the field type’s icon (Craft 5+).
      *
-     * Validation rules are used by [[validate()]] to check if attribute values are valid.
-     * Child classes may override this method to declare different validation rules.
-     *
-     * More info: http://www.yiiframework.com/doc-2.0/guide-input-validation.html
-     *
-     * @return array
+     * @return string
      */
-    public function rules(): array
+    public static function icon(): string
     {
-        $rules = parent::rules();
-        $rules = array_merge($rules, [
-            [ 'limitToSubfolder', 'string' ],
-            [ 'limitToSubfolder', 'default', 'value' => '' ],
-        ]);
-        return $rules;
+        return 'file-code';
     }
 
     /**
-     * Returns the column type that this field should get within the content table.
+     * Returns the PHP type for generated element type hints (Craft 5+).
      *
-     * This method will only be called if [[hasContentColumn()]] returns true.
-     *
-     * @return string The column type. [[\yii\db\QueryBuilder::getColumnType()]] will be called
-     * to convert the give column type to the physical one. For example, `string` will be converted
-     * as `varchar(255)` and `string(100)` becomes `varchar(100)`. `not null` will automatically be
-     * appended as well.
-     * @see \yii\db\QueryBuilder::getColumnType()
+     * @return string
      */
-    public function getContentColumnType(): array|string
+    public static function phpType(): string
+    {
+        return 'string|null';
+    }
+
+    /**
+     * Returns the PHPDoc type for generated element behaviors (Craft 4).
+     *
+     * @return string
+     */
+    public static function valueType(): string
+    {
+        return 'string|null';
+    }
+
+    /**
+     * Returns the database column type (Craft 5+).
+     *
+     * @return string
+     */
+    public static function dbType(): string
     {
         return Schema::TYPE_STRING;
     }
 
     /**
-     * Normalizes the field’s value for use.
+     * Returns the content column type (Craft 4).
      *
-     * This method is called when the field’s value is first accessed from the element. For example, the first time
-     * `entry.myFieldHandle` is called from a template, or right before [[getInputHtml()]] is called. Whatever
-     * this method returns is what `entry.myFieldHandle` will likewise return, and what [[getInputHtml()]]’s and
-     * [[serializeValue()]]’s $value arguments will be set to.
-     *
-     * @param mixed                 $value   The raw field value
-     * @param ElementInterface|null $element The element the field is associated with, if there is one
-     *
-     * @return mixed The prepared field value
+     * @return string
      */
-    public function normalizeValue(mixed $value, ?\craft\base\ElementInterface $element = null): mixed
+    public function getContentColumnType(): string
     {
-        return $value;
+        return Schema::TYPE_STRING;
     }
 
     /**
-     * Prepares the field’s value to be stored somewhere, like the content table or JSON-encoded in an entry revision table.
-     *
-     * Data types that are JSON-encodable are safe (arrays, integers, strings, booleans, etc).
-     * Whatever this returns should be something [[normalizeValue()]] can handle.
-     *
-     * @param mixed $value The raw field value
-     * @param ElementInterface|null $element The element the field is associated with, if there is one
-     * @return mixed The serialized field value
+     * @inheritdoc
      */
-    public function serializeValue(mixed $value, ?\craft\base\ElementInterface $element = null): mixed
+    public function __construct($config = [])
     {
-        return parent::serializeValue($value, $element);
+        if (array_key_exists('friendlyOptionValues', $config)) {
+            $config['friendlyOptionValues'] = (bool)$config['friendlyOptionValues'];
+        }
+
+        if (($config['limitToSubfolder'] ?? null) === null) {
+            unset($config['limitToSubfolder']);
+        }
+
+        parent::__construct($config);
     }
 
     /**
-     * Returns the component’s settings HTML.
-     *
-     * An extremely simple implementation would be to directly return some HTML:
-     *
-     * ```php
-     * return '<textarea name="foo">'.$this->getSettings()->foo.'</textarea>';
-     * ```
-     *
-     * For more complex settings, you might prefer to create a template, and render it via
-     * [[\craft\web\View::renderTemplate()]]. For example, the following code would render a template loacated at
-     * craft/plugins/myplugin/templates/_settings.html, passing the settings to it:
-     *
-     * ```php
-     * return Craft::$app->getView()->renderTemplate('myplugin/_settings', [
-     *     'settings' => $this->getSettings()
-     * ]);
-     * ```
-     *
-     * If you need to tie any JavaScript code to your settings, it’s important to know that any `name=` and `id=`
-     * attributes within the returned HTML will probably get [[\craft\web\View::namespaceInputs() namespaced]],
-     * however your JavaScript code will be left untouched.
-     *
-     * For example, if getSettingsHtml() returns the following HTML:
-     *
-     * ```html
-     * <textarea id="foo" name="foo"></textarea>
-     *
-     * <script type="text/javascript">
-     *     var textarea = document.getElementById('foo');
-     * </script>
-     * ```
-     *
-     * …then it might actually look like this before getting output to the browser:
-     *
-     * ```html
-     * <textarea id="namespace-foo" name="namespace[foo]"></textarea>
-     *
-     * <script type="text/javascript">
-     *     var textarea = document.getElementById('foo');
-     * </script>
-     * ```
-     *
-     * As you can see, that JavaScript code will not be able to find the textarea, because the textarea’s `id=`
-     * attribute was changed from `foo` to `namespace-foo`.
-     *
-     * Before you start adding `namespace-` to the beginning of your element ID selectors, keep in mind that the actual
-     * namespace is going to change depending on the context. Often they are randomly generated. So it’s not quite
-     * that simple.
-     *
-     * Thankfully, [[\craft\web\View]] service provides a couple handy methods that can help you deal
-     * with this:
-     *
-     * - [[\craft\web\View::namespaceInputId()]] will give you the namespaced version of a given ID.
-     * - [[\craft\web\View::namespaceInputName()]] will give you the namespaced version of a given input name.
-     * - [[\craft\web\View::formatInputId()]] will format an input name to look more like an ID attribute value.
-     *
-     * So here’s what a getSettingsHtml() method that includes field-targeting JavaScript code might look like:
-     *
-     * ```php
-     * public function getSettingsHtml()
-     * {
-     *     // Come up with an ID value for 'foo'
-     *     $id = Craft::$app->getView()->formatInputId('foo');
-     *
-     *     // Figure out what that ID is going to be namespaced into
-     *     $namespacedId = Craft::$app->getView()->namespaceInputId($id);
-     *
-     *     // Render and return the input template
-     *     return Craft::$app->getView()->renderTemplate('myplugin/_fieldinput', [
-     *         'id'           => $id,
-     *         'namespacedId' => $namespacedId,
-     *         'settings'     => $this->getSettings()
-     *     ]);
-     * }
-     * ```
-     *
-     * And the _settings.html template might look like this:
-     *
-     * ```twig
-     * <textarea id="{{ id }}" name="foo">{{ settings.foo }}</textarea>
-     *
-     * <script type="text/javascript">
-     *     var textarea = document.getElementById('{{ namespacedId }}');
-     * </script>
-     * ```
-     *
-     * The same principles also apply if you’re including your JavaScript code with
-     * [[\craft\web\View::registerJs()]].
-     *
-     * @return string|null
+     * @inheritdoc
      */
     public function getSettingsHtml(): ?string
     {
-        // Render the settings template
         return Craft::$app->getView()->renderTemplate(
             'template-selector/_components/fields/TemplateSelectorField_settings',
             [
@@ -236,176 +126,93 @@ class TemplateSelectorField extends Field
     }
 
     /**
-     * Returns the field’s input HTML.
-     *
-     * An extremely simple implementation would be to directly return some HTML:
-     *
-     * ```php
-     * return '<textarea name="'.$name.'">'.$value.'</textarea>';
-     * ```
-     *
-     * For more complex inputs, you might prefer to create a template, and render it via
-     * [[\craft\web\View::renderTemplate()]]. For example, the following code would render a template located at
-     * craft/plugins/myplugin/templates/_fieldinput.html, passing the $name and $value variables to it:
-     *
-     * ```php
-     * return Craft::$app->getView()->renderTemplate('myplugin/_fieldinput', [
-     *     'name'  => $name,
-     *     'value' => $value
-     * ]);
-     * ```
-     *
-     * If you need to tie any JavaScript code to your input, it’s important to know that any `name=` and `id=`
-     * attributes within the returned HTML will probably get [[\craft\web\View::namespaceInputs() namespaced]],
-     * however your JavaScript code will be left untouched.
-     *
-     * For example, if getInputHtml() returns the following HTML:
-     *
-     * ```html
-     * <textarea id="foo" name="foo"></textarea>
-     *
-     * <script type="text/javascript">
-     *     var textarea = document.getElementById('foo');
-     * </script>
-     * ```
-     *
-     * …then it might actually look like this before getting output to the browser:
-     *
-     * ```html
-     * <textarea id="namespace-foo" name="namespace[foo]"></textarea>
-     *
-     * <script type="text/javascript">
-     *     var textarea = document.getElementById('foo');
-     * </script>
-     * ```
-     *
-     * As you can see, that JavaScript code will not be able to find the textarea, because the textarea’s `id=`
-     * attribute was changed from `foo` to `namespace-foo`.
-     *
-     * Before you start adding `namespace-` to the beginning of your element ID selectors, keep in mind that the actual
-     * namespace is going to change depending on the context. Often they are randomly generated. So it’s not quite
-     * that simple.
-     *
-     * Thankfully, [[\craft\web\View]] provides a couple handy methods that can help you deal with this:
-     *
-     * - [[\craft\web\View::namespaceInputId()]] will give you the namespaced version of a given ID.
-     * - [[\craft\web\View::namespaceInputName()]] will give you the namespaced version of a given input name.
-     * - [[\craft\web\View::formatInputId()]] will format an input name to look more like an ID attribute value.
-     *
-     * So here’s what a getInputHtml() method that includes field-targeting JavaScript code might look like:
-     *
-     * ```php
-     * public function getInputHtml($value, $element)
-     * {
-     *     // Come up with an ID value based on $name
-     *     $id = Craft::$app->getView()->formatInputId($name);
-     *
-     *     // Figure out what that ID is going to be namespaced into
-     *     $namespacedId = Craft::$app->getView()->namespaceInputId($id);
-     *
-     *     // Render and return the input template
-     *     return Craft::$app->getView()->renderTemplate('myplugin/_fieldinput', [
-     *         'name'         => $name,
-     *         'id'           => $id,
-     *         'namespacedId' => $namespacedId,
-     *         'value'        => $value
-     *     ]);
-     * }
-     * ```
-     *
-     * And the _fieldinput.html template might look like this:
-     *
-     * ```twig
-     * <textarea id="{{ id }}" name="{{ name }}">{{ value }}</textarea>
-     *
-     * <script type="text/javascript">
-     *     var textarea = document.getElementById('{{ namespacedId }}');
-     * </script>
-     * ```
-     *
-     * The same principles also apply if you’re including your JavaScript code with
-     * [[\craft\web\View::registerJs()]].
-     *
-     * @param mixed                 $value           The field’s value. This will either be the [[normalizeValue() normalized value]],
-     *                                               raw POST data (i.e. if there was a validation error), or null
-     * @param ElementInterface|null $element         The element the field is associated with, if there is one
-     *
-     * @return string The input HTML.
+     * @inheritdoc
      */
-    public function getInputHtml (mixed $value, ?\craft\base\ElementInterface $element = null): string
+    public function getInputHtml(mixed $value, ?ElementInterface $element = null): string
     {
-        // Get site templates path
-        $templatesPath = $siteTemplatesPath = Craft::$app->path->getSiteTemplatesPath();
+        $templates = TemplateSelector::getInstance()->templateSelector->getTemplateOptions($this);
 
-        $limitToSubfolder = App::parseEnv($this->limitToSubfolder);
-        $friendlyOptionValues = $this->friendlyOptionValues;
+        $options = [
+            '' => Craft::t('template-selector', 'No template selected'),
+        ] + $templates;
 
-        if ( !empty($limitToSubfolder) ) {
-            $templatesPath = $templatesPath . DIRECTORY_SEPARATOR . ltrim(rtrim($limitToSubfolder, DIRECTORY_SEPARATOR), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
-        }
+        $id = Craft::$app->getView()->formatInputId($this->handle);
 
-        // Normalize the path so it also works as intended in Windows
-        $templatesPath = FileHelper::normalizePath($templatesPath);
-
-        // Check if folder exists, or give error
-        if ( !file_exists($templatesPath) ) {
-            throw new \InvalidArgumentException(Craft::t('template-selector', 'Template Selector Folder doesn\'t exist: ') . $templatesPath);
-        }
-
-        // Get folder contents
-        $templates = FileHelper::findFiles($templatesPath, [
-            'only'          => [
-                '*.twig',
-                '*.html',
-            ],
-            'caseSensitive' => false,
-        ]);
-
-        // Iterate over template list
-        foreach ($templates as $path) {
-            $path            = FileHelper::normalizePath($path);
-            $pathWithoutBase = str_replace($templatesPath, '', $path);
-
-            $filenameIncludingSubfolder = ltrim($pathWithoutBase, DIRECTORY_SEPARATOR);
-
-            $optionValue = $filenameIncludingSubfolder;
-
-            if($friendlyOptionValues)
-            {
-                $optionValue = str_replace('.twig','', $optionValue); //remove '.twig'
-                $optionValue = str_replace('.html','', $optionValue); //remove '.html'
-                $optionValue = str_replace('_','', $optionValue); //remove underscores
-                $optionValue = preg_replace('/(?<!\ )[A-Z]/', ' $0', $optionValue); //add spaces before capital letters
-                $optionValue = ucfirst($optionValue); //capitalize first letter
-            }
-
-            $filteredTemplates[ $filenameIncludingSubfolder ] = $optionValue;
-        }
-
-        // Sort alphabetically
-        asort($filteredTemplates);
-
-        // Add placeholder for when there is no template selected
-        $placeholder[] = Craft::t('template-selector', 'No template selected');
-
-        // Add placeholder to front of array
-        $filteredTemplates = $placeholder + $filteredTemplates;
-
-        // Get our id and namespace
-        $id           = Craft::$app->getView()->formatInputId($this->handle);
-        $namespacedId = Craft::$app->getView()->namespaceInputId($id);
-
-        // Render the input template
         return Craft::$app->getView()->renderTemplate(
             'template-selector/_components/fields/TemplateSelectorField_input',
             [
-                'name'         => $this->handle,
-                'value'        => $value,
-                'field'        => $this,
-                'id'           => $id,
-                'namespacedId' => $namespacedId,
-                'templates'    => $filteredTemplates,
+                'name' => $this->handle,
+                'value' => $value,
+                'field' => $this,
+                'id' => $id,
+                'namespacedId' => Craft::$app->getView()->namespaceInputId($id),
+                'templates' => $options,
             ]
         );
+    }
+
+    /**
+     * @inheritdoc
+     */
+    public function normalizeValue(mixed $value, ?ElementInterface $element = null): mixed
+    {
+        if ($value === '' || $value === null) {
+            return null;
+        }
+
+        return (string)$value;
+    }
+
+    /**
+     * Returns the HTML for element indexes (Craft 5+).
+     *
+     * @param mixed $value the field value
+     * @param ElementInterface $element the element
+     * @return string
+     */
+    public function getPreviewHtml(mixed $value, ElementInterface $element): string
+    {
+        return $this->_previewHtml($value);
+    }
+
+    /**
+     * Returns the HTML for Table View (Craft 4).
+     *
+     * @param mixed $value the field value
+     * @param ElementInterface $element the element
+     * @return string
+     */
+    public function getTableAttributeHtml(mixed $value, ElementInterface $element): string
+    {
+        return $this->_previewHtml($value);
+    }
+
+    // Protected Methods
+    // =========================================================================
+
+    /**
+     * @inheritdoc
+     */
+    protected function defineRules(): array
+    {
+        $rules = parent::defineRules();
+        $rules[] = [['limitToSubfolder'], 'string'];
+        $rules[] = [['friendlyOptionValues'], 'boolean'];
+
+        return $rules;
+    }
+
+    // Private Methods
+    // =========================================================================
+
+    /**
+     * Returns plain-text preview HTML for index/table views.
+     *
+     * @param mixed $value the field value
+     * @return string
+     */
+    private function _previewHtml(mixed $value): string
+    {
+        return $value ? Craft::$app->getFormatter()->asText($value) : '';
     }
 }
