@@ -4,11 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## 6.0.1 - 2026-12-17
-### Changed
-- Updated plugin icon (`src/icon.svg`, `resources/img/icon.svg`, `resources/img/plugin-logo.png`) to match Hello Swish icon arrow geometry
-
-## 6.0.0 - 2026-12-16
+## 6.0.0 - 2026-12-17
 ### Added
 - Craft CMS 6 compatibility (via [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html))
 - Field icon, previewable/sortable field interfaces, and dual Craft 4/5 storage type helpers (`getContentColumnType()` / `dbType()`, `valueType()` / `phpType()`)
@@ -16,7 +12,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Changed
 - Package renamed to `helloswish/craft-template-selector`; PHP namespace is now `helloswish\templateselector`
-- Plugin icon updated to orange (`#E25B26`) with white artwork
+- Plugin icon updated to orange (`#E25B26`) with white artwork matching the Hello Swish icon set
 - Requires Craft CMS 4, 5, or 6, and PHP 8.0.2+
 - Modernized plugin bootstrap, field type, service, and Twig variable APIs
 - Moved template discovery into the service layer
