@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Template Selector English translations
+ * Craft Template Selector English translations
  *
  * @author Swish Digital
  * @since 1.0.0

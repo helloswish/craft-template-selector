@@ -43,7 +43,7 @@ class TemplateSelectorField extends Field implements PreviewableFieldInterface, 
      */
     public static function displayName(): string
     {
-        return Craft::t('template-selector', 'Template Selector');
+        return Craft::t('craft-template-selector', 'Template Selector');
     }
 
     /**
@@ -118,7 +118,7 @@ class TemplateSelectorField extends Field implements PreviewableFieldInterface, 
     public function getSettingsHtml(): ?string
     {
         return Craft::$app->getView()->renderTemplate(
-            'template-selector/_components/fields/TemplateSelectorField_settings',
+            'craft-template-selector/_components/fields/TemplateSelectorField_settings',
             [
                 'field' => $this,
             ]
@@ -133,13 +133,13 @@ class TemplateSelectorField extends Field implements PreviewableFieldInterface, 
         $templates = TemplateSelector::getInstance()->templateSelector->getTemplateOptions($this);
 
         $options = [
-            '' => Craft::t('template-selector', 'No template selected'),
+            '' => Craft::t('craft-template-selector', 'No template selected'),
         ] + $templates;
 
         $id = Craft::$app->getView()->formatInputId($this->handle);
 
         return Craft::$app->getView()->renderTemplate(
-            'template-selector/_components/fields/TemplateSelectorField_input',
+            'craft-template-selector/_components/fields/TemplateSelectorField_input',
             [
                 'name' => $this->handle,
                 'value' => $value,

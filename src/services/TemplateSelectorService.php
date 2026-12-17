@@ -63,7 +63,7 @@ class TemplateSelectorService extends Component
         if (!file_exists($templatesPath)) {
             throw new InvalidArgumentException(
                 Craft::t(
-                    'template-selector',
+                    'craft-template-selector',
                     'Template Selector folder doesn’t exist: {path}',
                     ['path' => $templatesPath]
                 )

@@ -2,7 +2,7 @@
   "name": "helloswish/craft-template-selector",
   "description": "A fieldtype that allows you to select a template from a dropdown. Compatible with Craft CMS 4, 5, and 6.",
   "type": "craft-plugin",
-  "version": "6.0.0",
+  "version": "6.0.1",
   "keywords": [
     "craft",
     "cms",
@@ -42,8 +42,8 @@
     ]
   },
   "extra": {
-    "name": "Template Selector",
-    "handle": "template-selector",
+    "name": "Craft Template Selector",
+    "handle": "craft-template-selector",
     "developer": "Swish Digital",
     "developerUrl": "https://helloswish.com",
     "documentationUrl": "https://github.com/helloswish/craft-template-selector/blob/main/README.md",

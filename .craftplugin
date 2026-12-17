@@ -1,5 +1,5 @@
 {
-  "pluginName": "Template Selector",
+  "pluginName": "Craft Template Selector",
   "pluginDescription": "A fieldtype that allows you to select a template from a dropdown.",
   "pluginVersion": 6,
   "pluginAuthorName": "Swish Digital",
