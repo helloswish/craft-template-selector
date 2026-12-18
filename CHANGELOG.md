@@ -1,8 +1,13 @@
-# Craft Template Selector Changelog
+# Template Selector Changelog
 
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
+
+## 6.0.2 - 2026-12-18
+### Changed
+- Restored plugin name to `Template Selector` and handle to `template-selector` (including CP template paths and translation category) for seamless in-place upgrades from `swishdigital/template-selector`
+- Updated Composer upgrade instructions in `README.md`
 
 ## 6.0.1 - 2026-12-17
 ### Changed

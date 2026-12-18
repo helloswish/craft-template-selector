@@ -1,4 +1,4 @@
-# Craft Template Selector plugin for Craft CMS
+# Template Selector plugin for Craft CMS
 
 A fieldtype that allows you to select a template from a dropdown.
 
@@ -25,13 +25,13 @@ To install the plugin, select and install the plugin from the Craft Plugin Store
 
         composer require helloswish/craft-template-selector
 
-3. In the Control Panel, go to Settings → Plugins and click the “Install” button for Craft Template Selector.
+3. In the Control Panel, go to Settings → Plugins and click the “Install” button for Template Selector.
 
-If you’re upgrading from `swishdigital/template-selector`, require the new package and remove the old one. Composer `replace` and class aliases keep existing project config field types working.
+If you’re upgrading from `swishdigital/template-selector`, update from the Craft Control Panel (or `php craft update template-selector`), or swap the package with Composer. Composer `replace` and class aliases keep existing project config field types working.
 
 ```bash
+composer remove swishdigital/template-selector --no-update
 composer require helloswish/craft-template-selector
-composer remove swishdigital/template-selector
 ```
 
 ## Configuring Template Selector

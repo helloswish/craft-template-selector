@@ -1,8 +1,8 @@
 {% import "_includes/forms" as forms %}
 
 {{ forms.autosuggestField({
-    label: 'Limit To Subfolder'|t('craft-template-selector'),
-    instructions: 'Optional path of the subfolder, i.e. _subfolder/subfolder2_. Relative to Craft templates folder.'|t('craft-template-selector'),
+    label: 'Limit To Subfolder'|t('template-selector'),
+    instructions: 'Optional path of the subfolder, i.e. _subfolder/subfolder2_. Relative to Craft templates folder.'|t('template-selector'),
     id: 'limitToSubfolder',
     name: 'limitToSubfolder',
     value: field.limitToSubfolder,
@@ -11,8 +11,8 @@
 }) }}
 
 {{ forms.checkboxField({
-    label: 'Show Friendly Option Values'|t('craft-template-selector'),
-    instructions: 'Show more readable option values (ex: Blog Listing vs. _blogListing.twig)'|t('craft-template-selector'),
+    label: 'Show Friendly Option Values'|t('template-selector'),
+    instructions: 'Show more readable option values (ex: Blog Listing vs. _blogListing.twig)'|t('template-selector'),
     name: 'friendlyOptionValues',
     value: 1,
     checked: field.friendlyOptionValues,
