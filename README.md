@@ -7,7 +7,7 @@ A fieldtype that allows you to select a template from a dropdown.
 - Craft CMS 4.0.0, 5.0.0, or 6.0.0 or later
 - PHP 8.0.2 or later
 
-Craft 6 installs need [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html). The Craft Plugin Store installs it automatically when needed; Composer installs can add it with:
+Craft 6 projects require [`craftcms/yii2-adapter`](https://craftcms.com/docs/6.x/extend/adapter.html) (already included on upgraded Craft 5 → 6 sites; on a fresh Craft 6 install, add it first with Composer):
 
 ```bash
 composer require craftcms/yii2-adapter
